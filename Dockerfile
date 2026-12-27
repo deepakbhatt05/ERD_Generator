@@ -15,7 +15,7 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 COPY --from=frontend /src/frontend/dist ./static
-ENV ERD_STATIC_DIR=/app/static PYTHONUNBUFFERED=1
+ENV ERD_STATIC_DIR=/app/static PYTHONUNBUFFERED=1 XDG_CACHE_HOME=/tmp
 RUN useradd --system erd
 USER erd
 EXPOSE 8000
