@@ -4,6 +4,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
 COPY samples/ ../samples/
+COPY sql/ ../sql/
 RUN npm run build
 
 FROM python:3.12-slim

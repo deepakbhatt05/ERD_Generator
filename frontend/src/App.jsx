@@ -5,6 +5,7 @@ import CsvUpload from './CsvUpload';
 import ErdDiagram from './ErdDiagram';
 import ErdSvgViewer from './ErdSvgViewer';
 import ExportButtons from './ExportButtons';
+import GetData from './GetData';
 import Legend from './Legend';
 import TableFilter from './TableFilter';
 
@@ -19,6 +20,7 @@ export default function App() {
   const [tab, setTab] = useState('diagram');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [help, setHelp] = useState(false);
 
   async function load(file) {
     setError('');
@@ -28,6 +30,7 @@ export default function App() {
       setTables(parsed);
       setSelected(new Set(parsed.map((t) => t.name)));
       setMode(parsed.length > COMPACT_ABOVE ? 'compact' : 'full');
+      setHelp(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -74,6 +77,7 @@ export default function App() {
         />
         {tables && (
           <>
+            <button className="link" onClick={() => setHelp(true)}>Get data from your database</button>
             <section>
               <h2>Detail</h2>
               <div className="segmented">
@@ -104,11 +108,8 @@ export default function App() {
             <button onClick={() => setError('')} aria-label="Dismiss">×</button>
           </div>
         )}
-        {!tables ? (
-          <div className="empty">
-            <p>Upload a schema CSV, or load the sample to try it.</p>
-            <p>Export scripts for SQL Server, PostgreSQL and MySQL are in the <code>sql/</code> folder.</p>
-          </div>
+        {!tables || help ? (
+          <GetData busy={busy} onFile={load} />
         ) : (
           <>
             <nav className="tabs">
