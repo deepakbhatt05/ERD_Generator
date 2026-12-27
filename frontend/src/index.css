@@ -49,6 +49,15 @@ button:disabled { cursor: default; opacity: .5; }
 
 .canvas { position: relative; flex: 1; min-height: 0; border: 1px solid #e6eef8; border-radius: 8px; overflow: hidden; }
 .svg-host { position: absolute; inset: 0; cursor: grab; }
+.svg-host { user-select: none; }
+.svg-host g.draggable { cursor: move; touch-action: none; }
+.svg-host g.draggable.dragging { opacity: .85; }
+.layout-bar {
+  position: absolute; z-index: 1; top: 8px; right: 8px; display: flex; align-items: center; gap: 10px;
+  padding: 4px 4px 4px 12px; background: #fff; border: 1px solid #c5daec; border-radius: 999px; font-size: 12px;
+}
+.layout-bar .btn { padding: 4px 12px; border-radius: 999px; }
+.hint { position: absolute; z-index: 1; bottom: 8px; left: 10px; font-size: 12px; color: #667f8f; pointer-events: none; }
 .status {
   position: absolute; z-index: 1; top: 8px; left: 8px; padding: 4px 10px;
   background: #0b3b5a; color: #fff; border-radius: 999px; font-size: 12px;

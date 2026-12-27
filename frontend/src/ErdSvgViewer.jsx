@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import svgPanZoom from 'svg-pan-zoom';
 import { renderDiagram } from './api';
+import { enableDragging } from './dragLayout';
 
 export default function ErdSvgViewer({ query, onError }) {
   const containerRef = useRef(null);
   const [svg, setSvg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [moved, setMoved] = useState(false);
+  const layoutRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,6 +52,7 @@ export default function ErdSvgViewer({ query, onError }) {
     const container = containerRef.current;
     // The backend escapes all user text before Graphviz writes the SVG.
     container.innerHTML = svg;
+    setMoved(false);
     const element = container.querySelector('svg');
     if (!element) return undefined;
 
@@ -60,7 +64,10 @@ export default function ErdSvgViewer({ query, onError }) {
       center: true,
       minZoom: 0.2,
       maxZoom: 40,
+      dblClickZoomEnabled: false,
     });
+    const layout = enableDragging(element, setMoved);
+    layoutRef.current = layout;
     const onResize = () => {
       panZoom.resize();
       panZoom.fit();
@@ -69,6 +76,8 @@ export default function ErdSvgViewer({ query, onError }) {
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
+      layout.destroy();
+      layoutRef.current = null;
       panZoom.destroy();
     };
   }, [svg]);
@@ -76,6 +85,13 @@ export default function ErdSvgViewer({ query, onError }) {
   return (
     <div className="canvas">
       {loading && <div className="status">Rendering…</div>}
+      {moved && (
+        <div className="layout-bar">
+          <span>Layout edited. Exports use the automatic layout.</span>
+          <button className="btn" onClick={() => layoutRef.current?.reset()}>Reset layout</button>
+        </div>
+      )}
+      {svg && <div className="hint">Drag a table to move it · drag the background to pan · scroll to zoom</div>}
       <div ref={containerRef} className="svg-host" />
     </div>
   );
