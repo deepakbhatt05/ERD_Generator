@@ -1,0 +1,31 @@
+# Sample schema for ERD Generator. Lines starting with # are ignored.
+Table,Column,Type,Primary Key,Foreign Key,References
+customers,id,int,YES,NO,
+customers,full_name,varchar(120),NO,NO,
+customers,email,varchar(255),NO,NO,
+addresses,id,int,YES,NO,
+addresses,customer_id,int,NO,YES,customers.id
+addresses,line1,varchar(200),NO,NO,
+addresses,city,varchar(80),NO,NO,
+categories,id,int,YES,NO,
+categories,parent_id,int,NO,YES,categories.id
+categories,name,varchar(80),NO,NO,
+products,id,int,YES,NO,
+products,category_id,int,NO,YES,categories.id
+products,name,varchar(120),NO,NO,
+products,price,"decimal(10,2)",NO,NO,
+employees,id,int,YES,NO,
+employees,manager_id,int,NO,YES,employees.id
+employees,full_name,varchar(120),NO,NO,
+orders,id,int,YES,NO,
+orders,customer_id,int,NO,YES,customers.id
+orders,shipping_address_id,int,NO,YES,addresses.id
+orders,handled_by,int,NO,YES,employees.id
+orders,created_at,timestamp,NO,NO,
+order_items,order_id,int,YES,YES,orders.id
+order_items,product_id,int,YES,YES,products.id
+order_items,quantity,int,NO,NO,
+payments,id,int,YES,NO,
+payments,order_id,int,NO,YES,orders.id
+payments,amount,"decimal(10,2)",NO,NO,
+payments,paid_at,timestamp,NO,NO,
