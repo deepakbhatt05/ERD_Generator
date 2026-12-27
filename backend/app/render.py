@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from html import escape
 
 import graphviz
@@ -16,6 +17,8 @@ COLOR_OTHER = "#2b6cb0"
 
 LARGE_SCHEMA = 40  # switch to the force-directed engine above this many tables
 FONT = "Helvetica"
+
+log = logging.getLogger("erd")
 
 
 def filter_tables(tables: list[Table], names: list[str] | None, include_neighbors: bool) -> list[Table]:
@@ -70,9 +73,11 @@ def _table_label(table: Table) -> str:
     )
 
 
-def build_graph(tables: list[Table], mode: str = "full", dpi: int | None = None) -> graphviz.Digraph:
+def build_graph(
+    tables: list[Table], mode: str = "full", dpi: int | None = None, engine: str | None = None
+) -> graphviz.Digraph:
     full = mode == "full"
-    engine = "sfdp" if len(tables) > LARGE_SCHEMA else "dot"
+    engine = engine or ("sfdp" if len(tables) > LARGE_SCHEMA else "dot")
     dot = graphviz.Digraph(comment="ERD", engine=engine)
     dot.attr(
         "graph",
@@ -145,4 +150,13 @@ def build_graph(tables: list[Table], mode: str = "full", dpi: int | None = None)
 
 
 def render(tables: list[Table], mode: str, fmt: str, dpi: int = 150) -> bytes:
-    return build_graph(tables, mode, dpi if fmt == "png" else None).pipe(format=fmt)
+    dpi = dpi if fmt == "png" else None
+    graph = build_graph(tables, mode, dpi)
+    try:
+        return graph.pipe(format=fmt)
+    except graphviz.CalledProcessError as exc:
+        # Some Graphviz packages ship without the sfdp layout; dot always exists.
+        if graph.engine != "dot" and b"no layout engine" in (exc.stderr or b""):
+            log.warning("Graphviz has no %s layout, falling back to dot", graph.engine)
+            return build_graph(tables, mode, dpi, engine="dot").pipe(format=fmt)
+        raise

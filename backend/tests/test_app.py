@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import graphviz
 import pytest
 from fastapi.testclient import TestClient
 
@@ -106,6 +107,21 @@ def test_large_schema_renders():
     rows = "".join(f"t{i},id,YES,\nt{i},p,NO,t{i // 2}.id\n" for i in range(60))
     data = ("Table,Column,Primary Key,References\n" + rows).encode()
     assert client.post("/api/render", json=payload(data)).status_code == 200
+
+
+def test_falls_back_to_dot_when_sfdp_is_missing(monkeypatch):
+    real_pipe = graphviz.Digraph.pipe
+
+    def pipe(self, *args, **kwargs):
+        if self.engine == "sfdp":
+            raise graphviz.CalledProcessError(1, ["dot"], stderr=b'There is no layout engine support for "sfdp"')
+        return real_pipe(self, *args, **kwargs)
+
+    monkeypatch.setattr(graphviz.Digraph, "pipe", pipe)
+    rows = "".join(f"t{i},id,YES,\nt{i},p,NO,t{i // 2}.id\n" for i in range(60))
+    response = client.post("/api/render", json=payload(("Table,Column,Primary Key,References\n" + rows).encode()))
+    assert response.status_code == 200
+    assert response.content.startswith(b"<?xml")
 
 
 def test_download_filename_is_sanitized():

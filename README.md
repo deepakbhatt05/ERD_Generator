@@ -13,6 +13,7 @@ It runs on your own machine, so your schema is never sent to a third-party servi
 - Crow's-foot edges that attach to the exact columns, colored by kind of relationship
 - Automatic layout with Graphviz, including large schemas
 - Pan and zoom, table search and filtering, "include related tables"
+- Drag tables to rearrange them (lines follow), with a one-click **Reset layout**
 - Names-only view for a high-level picture
 - Export to SVG, PNG or PDF
 - Export scripts for SQL Server, PostgreSQL and MySQL
@@ -30,6 +31,8 @@ Open <http://localhost:8000> and click **Load sample**.
 
 You need Python 3.10+, Node 20.19+ or 22.12+, and [Graphviz](https://graphviz.org/download/)
 (`brew install graphviz`, `sudo apt install graphviz`, or `winget install graphviz`).
+Schemas over 40 tables use the `sfdp` layout; if your Graphviz lacks it (on newer Ubuntu it is the
+`libgvplugin-neato-layout8` package) the app falls back to the standard layout.
 
 ```sh
 # terminal 1: API on port 8000

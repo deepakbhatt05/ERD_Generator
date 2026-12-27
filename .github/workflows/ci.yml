@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      - run: |
+          sudo apt-get update
+          # newer Ubuntu splits the sfdp layout into its own package; older releases have no such package
+          sudo apt-get install -y graphviz libgvplugin-neato-layout8 || sudo apt-get install -y graphviz
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest
