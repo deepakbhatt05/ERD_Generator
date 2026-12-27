@@ -1,4 +1,9 @@
--- ERD Generator export for MySQL / MariaDB. Output is tab-separated, which the app accepts.
+-- ERD Generator export for MySQL / MariaDB.
+-- Reads table and column names only, never your data.
+--
+-- Easiest: run this in MySQL Workbench (with your database selected), select the whole result
+-- grid, copy it with headers, and paste into the app. Or from a terminal (tab-separated output
+-- is accepted):
 --   mysql --batch -u USER -p YOUR_DB < sql/mysql.sql > schema.tsv
 SELECT
     c.TABLE_NAME AS `Table`,

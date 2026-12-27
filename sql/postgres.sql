@@ -1,4 +1,8 @@
 -- ERD Generator export for PostgreSQL 11+.
+-- Reads table and column names only, never your data.
+--
+-- Easiest: run this in pgAdmin or any SQL client, select the whole result grid, copy it with
+-- headers, and paste into the app. Or from a terminal:
 --   psql --csv -d YOUR_DB -f sql/postgres.sql > schema.csv
 SELECT
     CASE WHEN n.nspname = 'public' THEN c.relname ELSE n.nspname || '.' || c.relname END AS "Table",

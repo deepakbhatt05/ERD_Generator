@@ -1,7 +1,9 @@
 -- ERD Generator export for SQL Server / Azure SQL.
--- SSMS: enable Tools > Options > Query Results > SQL Server > Results to Grid >
---       "Include column headers when copying or saving the results",
---       run this, then right-click the grid > Save Results As > schema.csv
+-- Reads table and column names only, never your data.
+--
+-- Easiest: run this in SSMS (F5), click the top-left corner of the result grid to select
+-- everything, press Ctrl+Shift+C (Copy with Headers), and paste into the app.
+-- Or right-click the grid > Save Results As > schema.csv and upload the file.
 SET NOCOUNT ON;
 
 SELECT

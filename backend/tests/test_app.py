@@ -137,3 +137,25 @@ def test_errors_hide_details(monkeypatch):
     response = client.post("/api/render", json=payload())
     assert response.status_code == 500
     assert "secret" not in response.text and "Traceback" not in response.text
+
+
+def test_oracle_style_paste():
+    # SQL Developer copy-with-headers: tab separated, CRLF, uppercase names, "(null)", one-space References
+    rows = [
+        ("Table", "Column", "Type", "Primary Key", "Foreign Key", "References"),
+        ("CUSTOMERS", "ID", "NUMBER(10)", "YES", "NO", " "),
+        ("ORDERS", "ID", "NUMBER(10)", "YES", "NO", "(null)"),
+        ("ORDERS", "CUSTOMER_ID", "NUMBER(10)", "NO", "YES", "CUSTOMERS.ID"),
+        ("ORDERS", "TOTAL", "NUMBER(10.2)", "NO", "NO", " "),
+        ("ORDERS", "REGION_ID", "NUMBER(10)", "NO", "YES", "REF.REGIONS.ID"),
+    ]
+    data = "\r\n".join("\t".join(r) for r in rows).encode()
+    tables = by_name(parse_csv(data))
+    orders = {c.name: c for c in tables["ORDERS"].columns}
+    assert orders["ID"].pk and not orders["ID"].fk and orders["ID"].refs == []
+    assert orders["TOTAL"].type == "NUMBER(10.2)"
+    assert [(r.table, r.column) for r in orders["CUSTOMER_ID"].refs] == [("CUSTOMERS", "ID")]
+    # a table outside the exported schema keeps its owner prefix and simply draws no edge
+    assert [(r.table, r.column) for r in orders["REGION_ID"].refs] == [("REF.REGIONS", "ID")]
+    response = client.post("/api/render", json={"tables": [t.model_dump() for t in tables.values()]})
+    assert response.status_code == 200

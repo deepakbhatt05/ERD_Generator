@@ -67,7 +67,7 @@ def _decode(data: bytes) -> str:
 
 def _clean(value: str | None) -> str:
     text = CONTROL_CHARS.sub(" ", value or "").strip()
-    return "" if text.upper() == "NULL" else text
+    return "" if text.upper() in ("NULL", "(NULL)") else text
 
 
 def parse_csv(data: bytes) -> list[Table]:
